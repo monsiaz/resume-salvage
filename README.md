@@ -111,7 +111,7 @@ It listens on the loopback interface only, serves each file with an `ETag` and `
 
 ## Stack and requirements
 
-- Swift 6.0 or later, iOS 18 or macOS 15
+- Swift 6.1 or later (built with 6.1.2 and 6.3.3), iOS 18 or macOS 15
 - Foundation (`URLSession`), CryptoKit, and Network for the test server. No package dependency.
 - A server that sends an `ETag` and accepts `Range` with `If-Range`
 
@@ -232,7 +232,7 @@ Without a head the fresh link is asked for the whole file.
 
 - **Undocumented internals.** The salvage reads three undocumented keys of the resume data and a system cache path. Apple can change either in any release, and its documentation calls resume data a token to hand back to `URLSession`. When the keys or the file cannot be read, the code falls back to a plain restart: the file is fetched again from zero through a fresh link. That fallback is tested.
 - **App Review.** Whether an app that reads these keys and that cache folder passes App Review was not checked.
-- **Where it has run.** macOS 26.5 and the iOS 26.5 simulator. It has not been run on a physical iPhone, and nothing here says how `nsurlsessiond` behaves on a device.
+- **Where it has run.** macOS 26.5, the macOS 15 runner of the CI and the iOS 26.5 simulator. It has not been run on a physical iPhone, and nothing here says how `nsurlsessiond` behaves on a device.
 - **What the tests cover.** The test suite runs on foreground sessions, with resume data the system produced for a dropped or paused transfer against `FaultServer`: reading the three keys, cloning the head, the refused resume, the fresh link, the 206, 200 and mismatch answers, verification, pause, cancel and a second downloader taking over a work folder. The suite passes on macOS and in the simulator.
 - **What the tests do not cover.** A background session. The two background runs in the example above were done by hand with `salvage-demo` on macOS, from a command-line process. The suite does not exercise a task that outlives the process and is matched again by `start()`, an app relaunched by the system for session events, or `finishBackgroundEvents()` against a real background session.
 - **Salvage needs resume data in the app's hands.** That happens after `pause`, and after a failure the session reports with resume data. On a background session the system retries a broken connection by itself; if the link has expired by then, the server refuses, the system empties its file, and the app only learns of the 403. The download then restarts from zero with a fresh link.
