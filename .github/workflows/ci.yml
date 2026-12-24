@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - run: swift build
+      - run: swift test
+      - name: Demo, paused download past an expired link
+        run: swift run --quiet salvage-demo pause
+      - name: Demo, dropped connection past an expired link
+        run: swift run --quiet salvage-demo drop
